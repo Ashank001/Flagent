@@ -19,3 +19,4 @@ samconfig.toml
 # OS
 .DS_Store
 Thumbs.db
+docs/INTERVIEW_GUIDE.md
