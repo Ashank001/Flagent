@@ -65,7 +65,7 @@ To make Flagent fully accessible, zero-cost, and portable across cloud providers
 **Deviation Scoring Engine:** Evaluates tool-call sequences using a 4-component weighted model:
 - **Cosine Distance (20%):** Frequency alignment with the established baseline tool distribution.
 - **Bigram Novelty (20%):** Penalty for tool transitions unseen during baseline calibration.
-- **Volume Anomaly (45%):** Poisson probability of total tool-call volume.
+- **Volume Anomaly (45%):** Penalizes per-tool or total call counts reaching `>= 2x` baseline average.
 - **Response Length (15%):** Normalized Z-score of assistant output length.
 
 ---
@@ -87,7 +87,7 @@ docker run -d --name flagent-app -p 8000:8000 -e STORAGE=memory flagent:local
 Verify the health check:
 ```bash
 curl http://localhost:8000/health
-# {"status":"healthy","storage":"MemoryStorage"}
+# {"status":"ok","storage":"memory"}
 ```
 
 ### 2. Firestore Mode (Persistent Free Tier)
@@ -178,7 +178,7 @@ To use:
 ## v2 Status and Honest Limitations
 
 ### Feature Status
-- **Multi-Agent Registry:** Implemented. Agents can be registered via `POST /register-agent`, with per-agent metadata and baselines.
+- **Multi-Agent Registry:** Implemented. Agents can be registered via `POST /agents/register`, with per-agent metadata and baselines.
 - **Deviation Scorer:** Fully calibrated. Tested against normal sessions (score ~2.94), warning sessions (score ~30–55), and adversarial loops (score ~98.04).
 - **TTL Caching:** Firestore reads for agent profiles and baseline fingerprints are cached in-memory with configurable TTL (default 300s) to minimize quota consumption.
 - **Idempotent Baseline Seeding:** `scripts/seed_baseline.py` allows offline provisioning of the reference `mock-customer-support` agent without LLM dependency.
@@ -237,7 +237,7 @@ pytest tests/test_storage_contract.py -v
 pytest app/test_routes.py -v
 
 # Flagent Python SDK test suite
-pytest flagent-sdk/tests -v
+pytest flagent-sdk -o pythonpath=flagent-sdk -v
 ```
 
 ---
