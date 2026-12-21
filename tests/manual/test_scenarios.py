@@ -14,7 +14,7 @@ import sys
 import json
 
 # Ensure src/ is importable
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -42,7 +42,7 @@ def main():
         print(f"  {i:2d}. {s}")
 
     # ---- Save to file ----
-    output_path = os.path.join(os.path.dirname(__file__), "scenarios_output.json")
+    output_path = os.path.join(os.path.dirname(__file__), "..", "..", "scenarios_output.json")
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(scenarios, f, indent=2, ensure_ascii=False)
     print(f"\n💾  Saved to {output_path}")

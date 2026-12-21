@@ -45,7 +45,7 @@ Existing API monitors check uptime, latency, and HTTP errors; unit tests check i
 3. Run the 11-case validation suite against the local server:
    ```powershell
    $env:PYTHONUTF8 = "1"
-   python validate.py
+   python tests/validate.py
    ```
 
 *(Alternatively, run directly with `docker build -t flagent:local .` and `docker run -d -p 8000:8000 -e STORAGE=memory flagent:local`, which was tested.)*
@@ -279,9 +279,9 @@ sam deploy --guided   # (untested since migration; sets STORAGE=dynamodb via tem
 
 | Suite / Script | Command | Recorded Result (`BUILD_LOG.md`) | Where Verified |
 |---|---|---|---|
-| **Validation suite (11 cases)** | `python validate.py` | **11/11** (`2.94` normal, `98.04` alert) | Live AWS (pre-decommission) & local Docker (`memory` + `firestore`) |
-| **Phase 1 multi-agent** | `python verify_phase1.py` | **7/7** (re-runnable, 401/409 checks) | Live AWS (pre-decommission) & local Docker (`memory` + `firestore`) |
-| **Phase 2 per-intent** | `python verify_phase2.py` | **7/7** (`44.69` vs `65.44` delta) | Live AWS (pre-decommission) & local Docker (`memory` + `firestore`) |
+| **Validation suite (11 cases)** | `python tests/validate.py` | **11/11** (`2.94` normal, `98.04` alert) | Live AWS (pre-decommission) & local Docker (`memory` + `firestore`) |
+| **Phase 1 multi-agent** | `python tests/verify_phase1.py` | **7/7** (re-runnable, 401/409 checks) | Live AWS (pre-decommission) & local Docker (`memory` + `firestore`) |
+| **Phase 2 per-intent** | `python tests/verify_phase2.py` | **7/7** (`44.69` vs `65.44` delta) | Live AWS (pre-decommission) & local Docker (`memory` + `firestore`) |
 | **Storage contract tests** | `pytest tests/test_storage_contract.py -v` | **20/20** (`memory`), **34/34** (`FIRESTORE_LIVE_TEST=1`) | Local `MemoryStorage` & live Firestore (`test_agents_*` cleaned) |
 | **FastAPI route tests** | `pytest app/test_routes.py -v` | **10/10** | Local (`template.yaml` ↔ `app/main.py` route check) |
 | **SDK unit tests** | `pytest flagent-sdk -o pythonpath=flagent-sdk -v` | **19/19** | **Mocked HTTP only** (live `enforce` also tested vs local Docker) |
@@ -296,7 +296,7 @@ sam deploy --guided   # (untested since migration; sets STORAGE=dynamodb via tem
 - **Scores tool behaviour only:** Evaluates tool names, bigrams, counts, and response word count—not natural-language meaning or tool argument values.
 - **Hand-tuned in-sample weights:** Weights (`0.20 / 0.20 / 0.45 / 0.15`) and thresholds (`30 / 60`) were calibrated on the 50 baseline scenarios.
 - **Mocked SDK unit tests:** `flagent-sdk/tests/` uses mocked HTTP responses (only one `enforce` check hit the local Docker container).
-- **Incomplete v2 API surface:** `dashboard_v2.html` holds session history in browser memory only (`GET` sessions endpoint and server-side drift trigger are not built); `test_calibration.py` still looks for root `baseline_output.json` instead of `src/data/baseline_output.json`.
+- **Incomplete v2 API surface:** `dashboard_v2.html` holds session history in browser memory only (`GET` sessions endpoint and server-side drift trigger are not built).
 - **Free-tier constraints:** Render free tier sleeps on idle; Firestore Spark caps at 50k reads / 20k writes/day (`_TTLCache` is single-worker in-process only).
 
 ### Roadmap
@@ -325,13 +325,14 @@ To run on free-tier hosting without changing scoring math, storage calls were pl
 ```text
 ├── app/                 # FastAPI adapter (main.py, test_routes.py)
 ├── docs/                # INTERVIEW_GUIDE.md
+├── examples/            # agent_interceptor.py middleware demo
 ├── flagent-sdk/         # Pip-installable Python SDK, tests, examples/minimal.py
 ├── scripts/             # seed_baseline.py (idempotent, 0 LLM calls)
 ├── src/
 │   ├── data/            # Canonical baseline_output.json
 │   ├── storage/         # base.py, factory.py, memory.py, firestore.py, dynamodb.py
 │   └── ...              # Scorer, intent classifier, auth, Lambda handlers
-├── tests/               # Storage contract & handler smoke tests
+├── tests/               # Contract, smoke, verification, and manual test scripts
 ├── dashboard.html       # v1 UI (+ dashboard_v2.html, config.js)
 ├── Dockerfile           # Container build (+ docker-compose.yml, render.yaml)
 └── BUILD_LOG.md         # Raw test logs and bug history

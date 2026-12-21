@@ -4,7 +4,7 @@ import requests
 from collections import Counter
 
 # Add src to path so we can import mock_agent
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from mock_agent import run_session
 
 _base = os.environ.get("API_BASE_URL", "http://localhost:8000").rstrip("/")

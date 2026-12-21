@@ -19,7 +19,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
 # pyrefly: ignore [missing-import]
 from dotenv import load_dotenv
@@ -31,7 +31,7 @@ from deviation_scorer import score_session
 
 def main():
     baseline_path = os.path.join(
-        os.path.dirname(__file__), "baseline_output.json"
+        os.path.dirname(__file__), "..", "..", "src", "data", "baseline_output.json"
     )
     if not os.path.exists(baseline_path):
         print("ERROR: baseline_output.json not found.")
